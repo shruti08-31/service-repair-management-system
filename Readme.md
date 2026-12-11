@@ -7,10 +7,13 @@ A multi-page Streamlit web application backed by Microsoft SQL Server (`ServiceR
 ## Project Structure
 
 ```text
-service_repair_system/
+service-repair-management-system/
 ├── app.py
 ├── config/
 │   └── db_connection.py
+├── data/
+├── database/
+├── logic/
 ├── utils/
 │   └── role_access.py
 ├── pages/
@@ -23,8 +26,9 @@ service_repair_system/
 │   ├── my_invoices.py
 │   ├── customers.py
 │   └── invoices.py
+├── photos/
 └── README.md
-```
+```[cite: 8]
 
 ---
 
@@ -39,7 +43,7 @@ Role-based routing in `app.py` (`st.navigation` and `st.Page`) directs users acr
 
 ---
 
-## Database Schema (`ServiceRepairDB`)
+## Database Design & Normalization (`ServiceRepairDB`)
 
 The database is structured in Third Normal Form (3NF) across **8 normalized tables**:
 
@@ -53,6 +57,56 @@ The database is structured in Third Normal Form (3NF) across **8 normalized tabl
 | `SpareParts` | `PartID` | None | `PartCode` (`UQ`), `PartName`, `CompatibleCategory`, `UnitPriceINR`, `GSTRatePercent`, `StockQuantity`, `ReorderLevel` |
 | `RepairParts` | `RepairPartID` | `JobID` -> `RepairJobs(JobID)`, `PartID` -> `SpareParts(PartID)` | `QuantityUsed`, `UnitPriceINR`, `GSTRatePercent` |
 | `Invoices` | `InvoiceID` | `JobID` -> `RepairJobs(JobID)` | `InvoiceNumber` (`UQ`), `IssuedAt`, `SubtotalINR`, `GSTAmountINR`, `TotalAmountINR`, `PaidAmountINR`, `PaymentStatus` |
+
+### ER, Relational Schema & Normalization Diagrams
+
+![ServiceRepairDB Entity-Relationship Diagram](photos/ER.png)
+
+![ServiceRepairDB Relational Schema](photos/Schema.png)
+
+![ServiceRepairDB Normalization Progression](photos/Normalization.png)[cite: 8]
+
+---
+
+## Application & SQL Verification Screenshots
+
+### Role-Scoped Application Views
+
+![Technician My Repair Jobs](photos/tech_jobs.png)
+
+![Service Requests and Open Queue](photos/service_requests.png)
+
+![Technician Spare Parts and Usage](photos/spare_parts.png)
+
+![Customer Portal View](photos/customer_view.png)
+
+![Admin Billing and Invoices](photos/Admin%20Billing%20&%20Invoices.png)[cite: 8]
+
+### Database & SQL Query Execution in SSMS
+
+![Database Info](photos/database%20info.png)
+
+![Inspect Constraints](photos/Inspect%20constraints%20(PK,%20FK,%20UQ,%20CK,%20DF).png)
+
+![Sample Records](photos/sample%20records.png)
+
+![All 8 Tables and Current Record Counts](photos/all%208%20tables%20and%20current%20record%20counts.png)
+
+![Basic SELECT and WHERE](photos/Basic%20SELECT%20and%20WHERE.png)
+
+![Multi-Table JOIN](photos/Multi-Table%20JOIN.png)
+
+![Aggregate Functions](photos/Aggregate%20Functions.png)
+
+![Nested Query Subquery](photos/Nested%20Query%20Subquery.png)
+
+![UPDATE Operation](photos/UPDATE%20Operation.png)
+
+![DELETE Operation](photos/DELETE%20Operation.png)
+
+![Additional Screenshot 1](photos/Screenshot%202026-12-12%20013626.png)
+
+![Additional Screenshot 2](photos/Screenshot%202026-12-12%20014508.png)[cite: 8]
 
 ---
 
@@ -71,7 +125,7 @@ The database is structured in Third Normal Form (3NF) across **8 normalized tabl
 1. **Create & Populate `ServiceRepairDB`**: In SSMS (or via a SQL script), create the `ServiceRepairDB` database and its 8 normalized tables with primary keys, foreign keys, check/unique/default constraints, and seed/sample records.
 2. **Configure `config/db_connection.py`**: Ensure `get_db_connection`, `fetch_df`, and `execute_in_transaction` reference your SQL Server instance name, `ServiceRepairDB` database, and authentication credentials or ODBC driver.
 3. **Verify Role & Auth Mappings (`utils/role_access.py`)**: Confirm that Customer, Technician, and Admin logins populate `customer_id`, `technician_id`, and `role` (`ROLE_CUSTOMER`, `ROLE_TECHNICIAN`, `ROLE_ADMIN`) in session state.
-4. **Open Project & Create Virtual Environment**: Navigate to the project root directory (`service_repair_system`) in VS Code, Command Prompt, or PowerShell, then create and activate a virtual environment:
+4. **Open Project & Create Virtual Environment**: Navigate to the project root directory in VS Code, Command Prompt, or PowerShell, then create and activate a virtual environment:
 
    ```bash
    python -m venv .venv
@@ -91,7 +145,7 @@ The database is structured in Third Normal Form (3NF) across **8 normalized tabl
 ## Running the Application
 
 1. **Start SQL Server**: Ensure the SQL Server service is running and `ServiceRepairDB` is reachable (`SELECT 1 AS OkVal;` succeeds).
-2. **Launch Streamlit**: From the project root (`service_repair_system`) with the virtual environment active, run:
+2. **Launch Streamlit**: From the project root with the virtual environment active, run:
 
    ```bash
    streamlit run app.py
